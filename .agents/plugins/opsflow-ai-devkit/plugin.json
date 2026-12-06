@@ -1,0 +1,11 @@
+{
+  "name": "opsflow-ai-devkit",
+  "displayName": "OpsFlow AI Development Toolkit",
+  "version": "1.0.0",
+  "description": "Project-specific development toolkit for OpsFlow AI covering .NET 10, React/TypeScript, PostgreSQL/pgvector, Redis, SignalR, Hangfire, AI/RAG, Docker, GitHub Actions, and Azure.",
+  "suggestedPrompts": [
+    "Design a Clean Architecture .NET 10 Web API feature with EF Core, PostgreSQL, and SignalR updates",
+    "Implement a pgvector RAG pipeline with embeddings, hybrid search, and AI agent tool calling",
+    "Build a responsive React TypeScript UI component with Tailwind CSS light and dark theme support"
+  ]
+}

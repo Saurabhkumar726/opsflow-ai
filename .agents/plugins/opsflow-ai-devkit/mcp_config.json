@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "opsflow-context7": {
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "opsflow-playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    },
+    "opsflow-github": {
+      "url": "https://api.githubcopilot.com/mcp/readonly"
+    }
+  }
+}

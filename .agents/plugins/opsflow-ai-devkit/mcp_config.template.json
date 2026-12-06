@@ -1,0 +1,56 @@
+{
+  "mcpServers": {
+    "opsflow-context7": {
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "opsflow-playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
+    },
+    "opsflow-github": {
+      "url": "https://api.githubcopilot.com/mcp/readonly"
+    },
+    "opsflow-postgres": {
+      "command": "uvx",
+      "args": [
+        "pgsql-mcp-server",
+        "--dsn",
+        "${OPSFLOW_POSTGRES_READONLY_DSN}"
+      ]
+    },
+    "opsflow-redis": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "redis-mcp-server@latest",
+        "redis-mcp-server",
+        "--url",
+        "${OPSFLOW_REDIS_URL}"
+      ]
+    },
+    "opsflow-azure": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@azure/mcp@latest",
+        "server",
+        "start",
+        "--read-only"
+      ]
+    },
+    "opsflow-sentry": {
+      "url": "https://mcp.sentry.dev/mcp"
+    },
+    "opsflow-docker": {
+      "command": "docker",
+      "args": [
+        "mcp",
+        "gateway",
+        "run"
+      ]
+    }
+  }
+}

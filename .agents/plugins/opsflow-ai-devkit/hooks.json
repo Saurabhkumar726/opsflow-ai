@@ -1,0 +1,42 @@
+{
+  "opsflow-safety-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/pre-tool-safety-gate.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "opsflow-quality-check": {
+    "enabled": true,
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/post-edit-quality-check.ps1",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "opsflow-verification-gate": {
+    "enabled": false,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/stop-verification-check.ps1",
+        "timeout": 15
+      }
+    ]
+  }
+}
