@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --color-background: #F5F8F5;
+  --color-background-secondary: #EDF3EE;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-border: #DCE7DE;
+
+  --color-primary: #168C69;
+  --color-primary-hover: #116F54;
+  --color-secondary: #527A62;
+  --color-accent: #A7864D;
+
+  --color-text-primary: #17251D;
+  --color-text-secondary: #52665A;
+  --color-text-muted: #7C8D81;
+
+  --color-success: #168C69;
+  --color-warning: #C5862B;
+  --color-danger: #C94A4F;
+  --color-info: #2C849D;
+
+  --gradient-brand: linear-gradient(120deg, #101815 0%, #18352B 55%, #246B50 100%);
+  --gradient-primary-action: linear-gradient(120deg, #168C69 0%, #20B486 55%, #8AD7B5 100%);
+  --gradient-highlight: linear-gradient(120deg, #B99B60 0%, #D6B878 55%, #F0DDB0 100%);
+  --gradient-card-subtle: linear-gradient(145deg, rgba(32,180,134,0.12), rgba(26,43,35,0.06));
+}
+
+.dark {
+  color-scheme: dark;
+  --color-background: #101815;
+  --color-background-secondary: #14221C;
+  --color-surface: #1A2B23;
+  --color-surface-elevated: #20372C;
+  --color-border: #30473B;
+
+  --color-primary: #20B486;
+  --color-primary-hover: #168C69;
+  --color-secondary: #8FB9A2;
+  --color-accent: #D6B878;
+
+  --color-text-primary: #F5F7F2;
+  --color-text-secondary: #B4C4B8;
+  --color-text-muted: #82968A;
+
+  --color-success: #39C98A;
+  --color-warning: #E9AD55;
+  --color-danger: #E56B6F;
+  --color-info: #69B9D0;
+
+  --gradient-card-subtle: linear-gradient(145deg, rgba(32,180,134,0.12), rgba(26,43,35,0.35));
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.bg-brand-hero {
+  background: var(--gradient-brand);
+}
+
+.bg-primary-action {
+  background: var(--gradient-primary-action);
+}
