@@ -20,43 +20,51 @@ public static class ServiceCatalogEndpoints
     {
         var group = apiV1.MapGroup("/service-catalog").WithTags("ServiceCatalog");
 
-        group.MapGet("/", async (IApplicationDbContext db, CancellationToken ct) =>
+        group.MapGet("/", async (
+            IApplicationDbContext db,
+            ICacheService cache,
+            ICurrentTenantService currentTenant,
+            CancellationToken ct) =>
         {
-            var catalogs = await db.ServiceCatalogs
-                .AsNoTracking()
-                .Where(c => c.IsActive)
-                .OrderBy(c => c.DisplayOrder)
-                .ThenBy(c => c.Name)
-                .Select(c => new
-                {
-                    c.Id,
-                    c.Name,
-                    c.Code,
-                    c.Category,
-                    c.Description,
-                    c.DisplayOrder,
-                    Items = c.Items
-                        .Where(i => i.IsActive && !i.IsDeleted)
-                        .OrderBy(i => i.Name)
-                        .Select(i => new
-                        {
-                            i.Id,
-                            i.Name,
-                            i.Code,
-                            i.Description,
-                            i.DefaultPriority,
-                            i.EstimatedFulfillmentHours,
-                            i.RequiresApproval,
-                            i.OwnerTeamId,
-                            ActiveForm = i.FormDefinitions
-                                .Where(f => f.IsActive && !f.IsDeleted)
-                                .OrderByDescending(f => f.Version)
-                                .Select(f => new { f.Id, f.Version, f.SchemaJson })
-                                .FirstOrDefault()
-                        })
-                        .ToList()
-                })
-                .ToListAsync(ct);
+            var scope = $"catalog:{currentTenant.OrganizationId}";
+            var catalogs = await cache.GetOrCreateAsync(scope, "all", async innerCt =>
+                await db.ServiceCatalogs
+                    .AsNoTracking()
+                    .Where(c => c.IsActive)
+                    .OrderBy(c => c.DisplayOrder)
+                    .ThenBy(c => c.Name)
+                    .Select(c => new
+                    {
+                        c.Id,
+                        c.Name,
+                        c.Code,
+                        c.Category,
+                        c.Description,
+                        c.DisplayOrder,
+                        Items = c.Items
+                            .Where(i => i.IsActive && !i.IsDeleted)
+                            .OrderBy(i => i.Name)
+                            .Select(i => new
+                            {
+                                i.Id,
+                                i.Name,
+                                i.Code,
+                                i.Description,
+                                i.DefaultPriority,
+                                i.EstimatedFulfillmentHours,
+                                i.RequiresApproval,
+                                i.OwnerTeamId,
+                                ActiveForm = i.FormDefinitions
+                                    .Where(f => f.IsActive && !f.IsDeleted)
+                                    .OrderByDescending(f => f.Version)
+                                    .Select(f => new { f.Id, f.Version, f.SchemaJson })
+                                    .FirstOrDefault()
+                            })
+                            .ToList()
+                    })
+                    .ToListAsync(innerCt),
+                TimeSpan.FromMinutes(5),
+                ct);
 
             return Results.Ok(catalogs);
         })
@@ -66,6 +74,7 @@ public static class ServiceCatalogEndpoints
             CreateServiceCatalogRequest request,
             IValidator<CreateServiceCatalogRequest> validator,
             IApplicationDbContext db,
+            ICacheService cache,
             ICurrentTenantService currentTenant,
             ClaimsPrincipal principal,
             HttpContext http,
@@ -104,6 +113,7 @@ public static class ServiceCatalogEndpoints
             });
 
             await db.SaveChangesAsync(ct);
+            await cache.InvalidateScopeAsync($"catalog:{orgId}", ct);
             return Results.Created($"/api/v1/service-catalog/{catalog.Id}", new { catalog.Id, catalog.Name, catalog.Code, catalog.Category });
         })
         .RequireAuthorization(Permissions.UserUpdate);
@@ -112,6 +122,7 @@ public static class ServiceCatalogEndpoints
             CreateServiceItemRequest request,
             IValidator<CreateServiceItemRequest> validator,
             IApplicationDbContext db,
+            ICacheService cache,
             ICurrentTenantService currentTenant,
             ClaimsPrincipal principal,
             HttpContext http,
@@ -172,6 +183,7 @@ public static class ServiceCatalogEndpoints
             });
 
             await db.SaveChangesAsync(ct);
+            await cache.InvalidateScopeAsync($"catalog:{orgId}", ct);
             return Results.Created($"/api/v1/service-catalog/items/{item.Id}", new { item.Id, item.Name, item.Code, item.DefaultPriority });
         })
         .RequireAuthorization(Permissions.UserUpdate);

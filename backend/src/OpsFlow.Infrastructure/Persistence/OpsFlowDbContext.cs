@@ -44,6 +44,19 @@ public sealed class OpsFlowDbContext : DbContext, IApplicationDbContext
     public DbSet<EscalationRule> EscalationRules => Set<EscalationRule>();
     public DbSet<TicketSLA> TicketSLAs => Set<TicketSLA>();
     public DbSet<SLAEvent> SLAEvents => Set<SLAEvent>();
+    public DbSet<Workflow> Workflows => Set<Workflow>();
+    public DbSet<WorkflowStep> WorkflowSteps => Set<WorkflowStep>();
+    public DbSet<WorkflowCondition> WorkflowConditions => Set<WorkflowCondition>();
+    public DbSet<WorkflowAction> WorkflowActions => Set<WorkflowAction>();
+    public DbSet<WorkflowExecution> WorkflowExecutions => Set<WorkflowExecution>();
+    public DbSet<WorkflowExecutionLog> WorkflowExecutionLogs => Set<WorkflowExecutionLog>();
+    public DbSet<ApprovalRequest> ApprovalRequests => Set<ApprovalRequest>();
+    public DbSet<ApprovalDecision> ApprovalDecisions => Set<ApprovalDecision>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<KnowledgeArticle> KnowledgeArticles => Set<KnowledgeArticle>();
+    public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
+    public DbSet<AiExecutionLog> AiExecutionLogs => Set<AiExecutionLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -95,6 +108,32 @@ public sealed class OpsFlowDbContext : DbContext, IApplicationDbContext
         modelBuilder.Entity<TicketSLA>().HasQueryFilter(e =>
             !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
         modelBuilder.Entity<SLAEvent>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<Workflow>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<WorkflowStep>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<WorkflowCondition>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<WorkflowAction>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<WorkflowExecution>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<WorkflowExecutionLog>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<ApprovalRequest>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<ApprovalDecision>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<Notification>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<KnowledgeArticle>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<KnowledgeDocument>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<DocumentChunk>().HasQueryFilter(e =>
+            !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
+        modelBuilder.Entity<AiExecutionLog>().HasQueryFilter(e =>
             !e.IsDeleted && (_currentTenant.OrganizationId == null || e.OrganizationId == _currentTenant.OrganizationId));
     }
 

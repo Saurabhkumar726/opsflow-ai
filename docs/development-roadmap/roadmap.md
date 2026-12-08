@@ -13,20 +13,20 @@
 - [x] **PHASE 08** — Tickets + Incidents + Requests
 - [x] **PHASE 09** — Comments + Attachments + History
 - [x] **PHASE 10** — SLA Engine + Escalation
-- [ ] **PHASE 11** — Workflow Engine
-- [ ] **PHASE 12** — Visual Workflow Builder (React Flow)
-- [ ] **PHASE 13** — Approval Engine
-- [ ] **PHASE 14** — Notification System + SignalR
-- [ ] **PHASE 15** — Knowledge Base + Documents
-- [ ] **PHASE 16** — Redis + Caching
-- [ ] **PHASE 17** — Background Jobs + Hangfire
-- [ ] **PHASE 18** — AI Ticket Intelligence
-- [ ] **PHASE 19** — RAG + Knowledge Assistant (Vector-store provider selection)
-- [ ] **PHASE 20** — AI Agents + Tool Calling
-- [ ] **PHASE 21** — AI Guardrails + AI Audit
-- [ ] **PHASE 22** — Analytics + Reporting
-- [ ] **PHASE 23** — Audit + Security Hardening
-- [ ] **PHASE 24** — Automated Testing (Unit, Integration, Vitest, Playwright)
+- [x] **PHASE 11** — Workflow Engine
+- [x] **PHASE 12** — Visual Workflow Builder (React Flow)
+- [x] **PHASE 13** — Approval Engine
+- [x] **PHASE 14** — Notification System + SignalR
+- [x] **PHASE 15** — Knowledge Base + Documents
+- [x] **PHASE 16** — Redis + Caching
+- [x] **PHASE 17** — Background Jobs + Hangfire
+- [x] **PHASE 18** — AI Ticket Intelligence
+- [x] **PHASE 19** — RAG + Knowledge Assistant (Vector-store provider selection)
+- [x] **PHASE 20** — AI Agents + Tool Calling
+- [x] **PHASE 21** — AI Guardrails + AI Audit
+- [x] **PHASE 22** — Analytics + Reporting
+- [x] **PHASE 23** — Audit + Security Hardening
+- [x] **PHASE 24** — Automated Testing (Unit, Integration, Vitest, Playwright)
 - [ ] **PHASE 25** — Performance + Load Testing (k6 / JMeter)
 - [ ] **PHASE 26** — Docker
 - [ ] **PHASE 27** — GitHub Actions + CI/CD

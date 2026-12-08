@@ -6,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using OpsFlow.Application.Common.Interfaces;
 using OpsFlow.Application.Common.Models;
 using OpsFlow.Application.Common.Security;
+using OpsFlow.Application.Features.Notifications.Interfaces;
 using OpsFlow.Application.Features.Sla.Interfaces;
 using OpsFlow.Application.Features.Tickets.DTOs;
+using OpsFlow.Application.Features.Workflows.Interfaces;
 using OpsFlow.Domain.Entities;
 using OpsFlow.Domain.Rules;
 
@@ -144,6 +146,8 @@ public static class TicketEndpoints
             IValidator<CreateTicketRequest> validator,
             IApplicationDbContext db,
             ISlaService slaService,
+            IWorkflowEngine workflowEngine,
+            INotificationService notifications,
             ICurrentTenantService currentTenant,
             IDateTimeProvider clock,
             ClaimsPrincipal principal,
@@ -198,6 +202,7 @@ public static class TicketEndpoints
 
             db.Tickets.Add(ticket);
             await slaService.AttachSlaAsync(ticket, ct);
+            await workflowEngine.ExecuteForTicketAsync(ticket, "TicketCreated", ct);
 
             db.TicketHistories.Add(new TicketHistory
             {
@@ -244,6 +249,17 @@ public static class TicketEndpoints
             });
 
             await db.SaveChangesAsync(ct);
+
+            await notifications.NotifyUserAsync(
+                orgId,
+                actorId.Value,
+                $"Ticket {ticketNumber} created",
+                $"Your {ticket.Type} '{ticket.Title}' is now {ticket.Status}.",
+                "TicketCreated",
+                nameof(Ticket),
+                ticket.Id.ToString(),
+                ct);
+
             return Results.Created($"/api/v1/tickets/{ticket.Id}", new
             {
                 ticket.Id,

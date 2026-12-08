@@ -3,9 +3,13 @@ import { AppLayout } from '../layouts/AppLayout';
 import { AdminDepartmentsPage } from '../pages/AdminDepartmentsPage';
 import { AdminSettingsPage } from '../pages/AdminSettingsPage';
 import { AdminUsersPage } from '../pages/AdminUsersPage';
+import { AnalyticsPage } from '../pages/AnalyticsPage';
+import { AuditLogsPage } from '../pages/AuditLogsPage';
+import { ApprovalsPage } from '../pages/ApprovalsPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { HomePage } from '../pages/HomePage';
+import { KnowledgeBasePage } from '../pages/KnowledgeBasePage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { ProfilePage } from '../pages/ProfilePage';
@@ -15,6 +19,7 @@ import { ServiceCatalogPage } from '../pages/ServiceCatalogPage';
 import { SlaMonitoringPage } from '../pages/SlaMonitoringPage';
 import { TicketDetailPage } from '../pages/TicketDetailPage';
 import { TicketsPage } from '../pages/TicketsPage';
+import { WorkflowsPage } from '../pages/WorkflowsPage';
 
 export function AppRouter() {
   return (
@@ -36,7 +41,11 @@ export function AppRouter() {
           <Route path="/admin/users" element={<AdminUsersPage />} />
           <Route path="/admin/departments" element={<AdminDepartmentsPage />} />
           <Route path="/admin/settings" element={<AdminSettingsPage />} />
-          <Route path="/admin/workflows" element={<DashboardPage />} />
+          <Route path="/admin/workflows" element={<WorkflowsPage />} />
+          <Route path="/approvals" element={<ApprovalsPage />} />
+          <Route path="/knowledge" element={<KnowledgeBasePage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/admin/audit" element={<AuditLogsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

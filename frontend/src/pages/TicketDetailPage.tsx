@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { StateView } from '../components/common/StateView';
+import { TicketAiAssistantPanel } from '../components/tickets/TicketAiAssistantPanel';
 import { ticketService } from '../services/ticketService';
 import { useAuthStore } from '../store/useAuthStore';
 import { hasPermission } from '../utils/permissions';
@@ -13,6 +14,7 @@ export function TicketDetailPage() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const canInternal = hasPermission(user, 'Ticket.Update');
+  const canUseAi = hasPermission(user, 'AI.Use');
 
   const [commentBody, setCommentBody] = useState('');
   const [isInternal, setIsInternal] = useState(false);
@@ -175,6 +177,12 @@ export function TicketDetailPage() {
         </section>
 
         <div className="space-y-6">
+          {canUseAi && (
+            <TicketAiAssistantPanel
+              ticketId={id}
+              onInsertReply={(draft) => setCommentBody(draft)}
+            />
+          )}
           <section className="space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
             <h2 className="text-base font-semibold">Attachments</h2>
             <input

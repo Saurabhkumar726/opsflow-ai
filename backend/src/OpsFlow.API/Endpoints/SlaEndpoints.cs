@@ -21,26 +21,34 @@ public static class SlaEndpoints
     {
         var group = apiV1.MapGroup("/sla").WithTags("SLA");
 
-        group.MapGet("/policies", async (IApplicationDbContext db, CancellationToken ct) =>
+        group.MapGet("/policies", async (
+            IApplicationDbContext db,
+            ICacheService cache,
+            ICurrentTenantService currentTenant,
+            CancellationToken ct) =>
         {
-            var policies = await db.SLAPolicies
-                .AsNoTracking()
-                .Where(p => p.IsActive)
-                .OrderBy(p => p.ResolutionTargetMinutes)
-                .Select(p => new
-                {
-                    p.Id,
-                    p.Name,
-                    p.Priority,
-                    p.ResponseTargetMinutes,
-                    p.ResolutionTargetMinutes,
-                    p.BusinessHoursOnly,
-                    EscalationRules = p.EscalationRules
-                        .OrderBy(r => r.ThresholdPercent)
-                        .Select(r => new { r.ThresholdPercent, r.ActionType, r.NotifyRoleName })
-                        .ToList()
-                })
-                .ToListAsync(ct);
+            var scope = $"sla:{currentTenant.OrganizationId}";
+            var policies = await cache.GetOrCreateAsync(scope, "policies", async innerCt =>
+                await db.SLAPolicies
+                    .AsNoTracking()
+                    .Where(p => p.IsActive)
+                    .OrderBy(p => p.ResolutionTargetMinutes)
+                    .Select(p => new
+                    {
+                        p.Id,
+                        p.Name,
+                        p.Priority,
+                        p.ResponseTargetMinutes,
+                        p.ResolutionTargetMinutes,
+                        p.BusinessHoursOnly,
+                        EscalationRules = p.EscalationRules
+                            .OrderBy(r => r.ThresholdPercent)
+                            .Select(r => new { r.ThresholdPercent, r.ActionType, r.NotifyRoleName })
+                            .ToList()
+                    })
+                    .ToListAsync(innerCt),
+                TimeSpan.FromMinutes(5),
+                ct);
 
             return Results.Ok(policies);
         })
@@ -49,6 +57,7 @@ public static class SlaEndpoints
         group.MapPost("/policies", async (
             CreateSlaPolicyRequest request,
             IApplicationDbContext db,
+            ICacheService cache,
             ICurrentTenantService currentTenant,
             HttpContext http,
             CancellationToken ct) =>
@@ -73,6 +82,7 @@ public static class SlaEndpoints
 
             db.SLAPolicies.Add(policy);
             await db.SaveChangesAsync(ct);
+            await cache.InvalidateScopeAsync($"sla:{orgId}", ct);
 
             return Results.Created($"/api/v1/sla/policies/{policy.Id}", new
             {

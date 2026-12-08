@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
+  BarChart3,
+  BookOpen,
   Building2,
+  CheckSquare,
   Clock,
   FolderKanban,
   LayoutDashboard,
@@ -9,6 +12,7 @@ import {
   Moon,
   Settings,
   Shield,
+  ShieldCheck,
   Sun,
   Ticket,
   UserCircle,
@@ -16,6 +20,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
+import { NotificationBell } from '../components/notifications/NotificationBell';
 import { useThemeStore } from '../store/useThemeStore';
 
 const navItems = [
@@ -24,6 +29,10 @@ const navItems = [
   { label: 'Tickets', to: '/tickets', icon: Ticket },
   { label: 'SLA Monitoring', to: '/support/sla', icon: Clock },
   { label: 'Workflows', to: '/admin/workflows', icon: Workflow },
+  { label: 'Approvals', to: '/approvals', icon: CheckSquare },
+  { label: 'Knowledge Base', to: '/knowledge', icon: BookOpen },
+  { label: 'Analytics', to: '/analytics', icon: BarChart3 },
+  { label: 'Audit & Security', to: '/admin/audit', icon: ShieldCheck },
   { label: 'Users', to: '/admin/users', icon: Users },
   { label: 'Departments & Teams', to: '/admin/departments', icon: Building2 },
   { label: 'Org Settings', to: '/admin/settings', icon: Settings },
@@ -56,15 +65,18 @@ export function AppLayout() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          aria-label="Toggle color theme"
-          onClick={toggleTheme}
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:border-[var(--color-primary)]"
-        >
-          {theme === 'dark' ? <Sun className="h-4 w-4 text-[var(--color-accent)]" /> : <Moon className="h-4 w-4 text-[var(--color-primary)]" />}
-          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+          <button
+            type="button"
+            aria-label="Toggle color theme"
+            onClick={toggleTheme}
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary)] hover:border-[var(--color-primary)]"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4 text-[var(--color-accent)]" /> : <Moon className="h-4 w-4 text-[var(--color-primary)]" />}
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        </div>
       </header>
 
       <div className="mx-auto flex max-w-7xl">

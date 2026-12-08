@@ -76,7 +76,7 @@ public sealed class TicketEndpointsTests : IClassFixture<TenantIsolationAndRbacT
         var created = await createResp.Content.ReadFromJsonAsync<JsonElement>();
         var ticketId = created.GetProperty("id").GetGuid();
         Assert.Equal("Critical", created.GetProperty("priority").GetString());
-        Assert.Equal("New", created.GetProperty("status").GetString());
+        Assert.Equal("Triaged", created.GetProperty("status").GetString());
 
         // Employee cannot assign ticket
         var empAssign = await client.PatchAsJsonAsync($"/api/v1/tickets/{ticketId}/assign", new { assignedAgentId = agentId });

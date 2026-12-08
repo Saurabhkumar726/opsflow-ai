@@ -29,6 +29,19 @@ public interface IApplicationDbContext
     DbSet<EscalationRule> EscalationRules { get; }
     DbSet<TicketSLA> TicketSLAs { get; }
     DbSet<SLAEvent> SLAEvents { get; }
+    DbSet<Workflow> Workflows { get; }
+    DbSet<WorkflowStep> WorkflowSteps { get; }
+    DbSet<WorkflowCondition> WorkflowConditions { get; }
+    DbSet<WorkflowAction> WorkflowActions { get; }
+    DbSet<WorkflowExecution> WorkflowExecutions { get; }
+    DbSet<WorkflowExecutionLog> WorkflowExecutionLogs { get; }
+    DbSet<ApprovalRequest> ApprovalRequests { get; }
+    DbSet<ApprovalDecision> ApprovalDecisions { get; }
+    DbSet<Notification> Notifications { get; }
+    DbSet<KnowledgeArticle> KnowledgeArticles { get; }
+    DbSet<KnowledgeDocument> KnowledgeDocuments { get; }
+    DbSet<DocumentChunk> DocumentChunks { get; }
+    DbSet<AiExecutionLog> AiExecutionLogs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

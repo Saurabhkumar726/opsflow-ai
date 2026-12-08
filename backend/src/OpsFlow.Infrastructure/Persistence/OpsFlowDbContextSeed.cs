@@ -95,6 +95,97 @@ public static class OpsFlowDbContextSeed
         await SeedDepartmentsAndTeamsAsync(db, cancellationToken);
         await SeedServiceCatalogAsync(db, cancellationToken);
         await SeedSlaPoliciesAsync(db, cancellationToken);
+        await SeedWorkflowsAsync(db, cancellationToken);
+    }
+
+    private static async Task SeedWorkflowsAsync(OpsFlowDbContext db, CancellationToken cancellationToken)
+    {
+        const string wfName = "High-Priority Ticket Triage & Routing";
+        var exists = await db.Workflows.IgnoreQueryFilters()
+            .AnyAsync(w => w.OrganizationId == DemoOrganizationId && w.Name == wfName, cancellationToken);
+
+        if (exists) return;
+
+        var wf = new Workflow
+        {
+            OrganizationId = DemoOrganizationId,
+            Name = wfName,
+            Description = "Routes High/Critical tickets to Platform Engineering and marks them Triaged.",
+            TriggerType = "TicketCreated",
+            Version = 1,
+            IsPublished = true,
+            IsActive = true
+        };
+
+        var step1 = new WorkflowStep
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowId = wf.Id,
+            StepOrder = 1,
+            Name = "Ticket Created Trigger",
+            NodeType = "Trigger",
+            NextStepOrder = 2
+        };
+
+        var step2 = new WorkflowStep
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowId = wf.Id,
+            StepOrder = 2,
+            Name = "Check Priority",
+            NodeType = "Condition",
+            NextStepOrder = 4
+        };
+        step2.Conditions.Add(new WorkflowCondition
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowStepId = step2.Id,
+            Field = "Priority",
+            Operator = "In",
+            Value = "High,Critical",
+            TargetStepOrder = 3
+        });
+
+        var step3 = new WorkflowStep
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowId = wf.Id,
+            StepOrder = 3,
+            Name = "Route to Platform Engineering",
+            NodeType = "Assignment",
+            NextStepOrder = 4
+        };
+        step3.Actions.Add(new WorkflowAction
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowStepId = step3.Id,
+            ActionType = "AssignTeam",
+            ParametersJson = """{"teamName":"Platform Engineering"}"""
+        });
+        step3.Actions.Add(new WorkflowAction
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowStepId = step3.Id,
+            ActionType = "SetStatus",
+            ParametersJson = """{"status":"Triaged"}"""
+        });
+
+        var step4 = new WorkflowStep
+        {
+            OrganizationId = DemoOrganizationId,
+            WorkflowId = wf.Id,
+            StepOrder = 4,
+            Name = "Complete",
+            NodeType = "End"
+        };
+
+        wf.Steps.Add(step1);
+        wf.Steps.Add(step2);
+        wf.Steps.Add(step3);
+        wf.Steps.Add(step4);
+
+        db.Workflows.Add(wf);
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private static async Task SeedSlaPoliciesAsync(OpsFlowDbContext db, CancellationToken cancellationToken)
@@ -369,5 +460,35 @@ public static class OpsFlowDbContextSeed
         }
 
         await db.SaveChangesAsync(cancellationToken);
+
+        var kbExists = await db.KnowledgeArticles.IgnoreQueryFilters()
+            .AnyAsync(a => a.OrganizationId == DemoOrganizationId && !a.IsDeleted, cancellationToken);
+        if (!kbExists)
+        {
+            db.KnowledgeArticles.AddRange(
+                new KnowledgeArticle
+                {
+                    OrganizationId = DemoOrganizationId,
+                    Title = "VPN Troubleshooting Guide",
+                    Slug = "vpn-troubleshooting-guide",
+                    Category = "Network",
+                    Tags = "vpn,network,remote-access",
+                    ContentMarkdown = "## Quick Checks\n1. Verify MFA token sync.\n2. Switch gateway to nearest region (US-East, EU-West, AP-South).\n3. Restart OpsFlow VPN client and retry.",
+                    Status = "Published",
+                    PublishedAtUtc = DateTime.UtcNow
+                },
+                new KnowledgeArticle
+                {
+                    OrganizationId = DemoOrganizationId,
+                    Title = "Production Incident Escalation Runbook",
+                    Slug = "production-incident-escalation-runbook",
+                    Category = "Operations",
+                    Tags = "incident,sla,escalation,runbook",
+                    ContentMarkdown = "## Escalation Steps\n1. Confirm severity (Critical/High) and affected service.\n2. Page on-call Platform Engineering.\n3. Post status update every 15 minutes until mitigated.",
+                    Status = "Published",
+                    PublishedAtUtc = DateTime.UtcNow
+                });
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 }
